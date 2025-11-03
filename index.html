@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>File Upload & Share</title>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-storage.js"></script>
+</head>
+<body>
+  <h2>Upload & Get Shareable Link</h2>
+  <input type="file" id="fileInput" />
+  <button onclick="upload()">Upload</button>
+  <p id="status"></p>
+
+<script>
+  // === Replace with your own Firebase config ===
+  const firebaseConfig = {
+    apiKey: "YOUR_FIREBASE_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT.appspot.com"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const storage = firebase.storage();
+
+  function upload() {
+    const file = document.getElementById("fileInput").files[0];
+    if (!file) return alert("Select a file first!");
+
+    const ref = storage.ref().child("uploads/" + Date.now() + "-" + file.name);
+    ref.put(file).then(() => {
+      ref.getDownloadURL().then(url => {
+        document.getElementById("status").innerHTML =
+          `<p>Share this link:</p><a href="${url}" target="_blank">${url}</a>`;
+      });
+    });
+  }
+</script>
+</body>
+</html>
